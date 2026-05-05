@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>اختبار الذكاء الاصطناعي + الإنسان</title>
+
+<style>
+body { font-family: Arial; padding: 20px; direction: rtl; text-align: right; }
+.hidden { display: none; }
+button { margin: 5px; padding: 10px 20px; cursor: pointer; }
+#score { margin-top: 20px; font-weight: bold; }
+#question-container { margin-top: 20px; }
+</style>
+
+</head>
+<body>
+
+<h1>اختبار الذكاء الاصطناعي + الإنسان</h1>
+
+<!-- تسجيل الدخول -->
+<div id="signin-section">
+  <label>الاسم: <input id="username" placeholder="اكتب اسمك"></label><br><br>
+
+  <label>النوع:
+    <select id="user-type">
+      <option value="human">إنسان</option>
+      <option value="ai">ذكاء اصطناعي</option>
+    </select>
+  </label><br><br>
+
+  <button onclick="startQuiz()">ابدأ الاختبار</button>
+</div>
+
+<!-- الاختبار -->
+<div id="quiz-section" class="hidden">
+  <div id="question-container"></div>
+
+  <div id="score">
+    الإنسان: <span id="human-score">0</span> - الذكاء الاصطناعي: <span id="ai-score">0</span>
+  </div>
+</div>
+
+<script>
+
+// ----------------------------
+// أكثر من 100 سؤال
+// ----------------------------
+const questions = [];
+for(let i = 1; i <= 100; i++){
+  questions.push({
+    question: `سؤال ${i}: كم يساوي ${i} + ${i}؟`,
+    choices: [`${i}`, `${i*2}`, `${i*3}`],
+    answer: `${i*2}`
+  });
+}
+
+let remainingQuestions = [];
+let humanScore = 0;
+let aiScore = 0;
+let userType = "human";
+
+// العناصر
+const signinSection = document.getElementById("signin-section");
+const quizSection = document.getElementById("quiz-section");
+const questionContainer = document.getElementById("question-container");
+const humanScoreSpan = document.getElementById("human-score");
+const aiScoreSpan = document.getElementById("ai-score");
+
+// تحديث النقاط
+function updateScores(){
+  humanScoreSpan.innerText = humanScore;
+  aiScoreSpan.innerText = aiScore;
+}
+
+// بدء الاختبار
+function startQuiz(){
+  const username = document.getElementById("username").value.trim();
+
+  if(!username){
+    alert("يرجى إدخال الاسم");
+    return;
+  }
+
+  userType = document.getElementById("user-type").value;
+
+  // إذا كان ذكاء اصطناعي → تحويل رابط (يمكن تغييره)
+  if(userType === "ai"){
+    window.location.href = "https://example.com";
+    return;
+  }
+
+  signinSection.classList.add("hidden");
+  quizSection.classList.remove("hidden");
+
+  remainingQuestions = [...questions];
+  humanScore = 0;
+  aiScore = 0;
+
+  updateScores();
+  showQuestion();
+}
+
+// عرض سؤال عشوائي بدون تكرار
+function showQuestion(){
+
+  if(remainingQuestions.length === 0){
+    questionContainer.innerHTML = "<h2>انتهى الاختبار!</h2>";
+    return;
+  }
+
+  const index = Math.floor(Math.random() * remainingQuestions.length);
+  const q = remainingQuestions.splice(index, 1)[0];
+
+  questionContainer.innerHTML = `<h3>${q.question}</h3>`;
+
+  q.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.innerText = choice;
+
+    btn.onclick = () => {
+
+      // إجابة الإنسان
+      if(choice === q.answer) humanScore++;
+
+      // إجابة الذكاء الاصطناعي
+      aiAnswer(q);
+
+      updateScores();
+      showQuestion();
+    };
+
+    questionContainer.appendChild(btn);
+  });
+}
+
+// ذكاء اصطناعي يجيب
+function aiAnswer(q){
+  const aiChoice = Math.random() < 0.8
+    ? q.answer
+    : q.choices.filter(c => c !== q.answer)[Math.floor(Math.random()*2)];
+
+  if(aiChoice === q.answer) aiScore++;
+
+  questionContainer.innerHTML += `<p>الذكاء الاصطناعي أجاب: ${aiChoice}</p>`;
+}
+
+</script>
+
+</body>
+</html>

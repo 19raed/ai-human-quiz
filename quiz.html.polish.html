@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Quiz AI + Człowiek</title>
+
+<style>
+body { font-family: Arial; padding: 20px; }
+.hidden { display: none; }
+button { margin: 5px; padding: 10px 20px; cursor: pointer; }
+#score { margin-top: 20px; font-weight: bold; }
+#question-container { margin-top: 20px; }
+</style>
+
+</head>
+<body>
+
+<h1>Quiz AI + Człowiek</h1>
+
+<!-- Logowanie -->
+<div id="signin-section">
+  <label>Imię: <input id="username" placeholder="Twoje imię"></label><br><br>
+
+  <label>Typ:
+    <select id="user-type">
+      <option value="human">Człowiek</option>
+      <option value="ai">AI</option>
+    </select>
+  </label><br><br>
+
+  <button onclick="startQuiz()">Start</button>
+</div>
+
+<!-- Quiz -->
+<div id="quiz-section" class="hidden">
+  <div id="question-container"></div>
+
+  <div id="score">
+    Człowiek: <span id="human-score">0</span> - AI: <span id="ai-score">0</span>
+  </div>
+</div>
+
+<script>
+
+// ----------------------------
+// 100+ pytań
+// ----------------------------
+const questions = [];
+for(let i = 1; i <= 100; i++){
+  questions.push({
+    question: `Pytanie ${i}: Ile to ${i} + ${i}?`,
+    choices: [`${i}`, `${i*2}`, `${i*3}`],
+    answer: `${i*2}`
+  });
+}
+
+let remainingQuestions = [];
+let humanScore = 0;
+let aiScore = 0;
+let userType = "human";
+
+// elementy UI
+const signinSection = document.getElementById("signin-section");
+const quizSection = document.getElementById("quiz-section");
+const questionContainer = document.getElementById("question-container");
+const humanScoreSpan = document.getElementById("human-score");
+const aiScoreSpan = document.getElementById("ai-score");
+
+// aktualizacja wyniku
+function updateScores(){
+  humanScoreSpan.innerText = humanScore;
+  aiScoreSpan.innerText = aiScore;
+}
+
+// start gry
+function startQuiz(){
+  const username = document.getElementById("username").value.trim();
+
+  if(!username){
+    alert("Wpisz swoje imię");
+    return;
+  }
+
+  userType = document.getElementById("user-type").value;
+
+  // AI redirect (zmień link jeśli chcesz)
+  if(userType === "ai"){
+    window.location.href = "https://example.com";
+    return;
+  }
+
+  signinSection.classList.add("hidden");
+  quizSection.classList.remove("hidden");
+
+  remainingQuestions = [...questions];
+  humanScore = 0;
+  aiScore = 0;
+
+  updateScores();
+  showQuestion();
+}
+
+// losowe pytania bez powtórzeń
+function showQuestion(){
+
+  if(remainingQuestions.length === 0){
+    questionContainer.innerHTML = "<h2>Koniec quizu!</h2>";
+    return;
+  }
+
+  const index = Math.floor(Math.random() * remainingQuestions.length);
+  const q = remainingQuestions.splice(index, 1)[0];
+
+  questionContainer.innerHTML = `<h3>${q.question}</h3>`;
+
+  q.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.innerText = choice;
+
+    btn.onclick = () => {
+
+      if(choice === q.answer) humanScore++;
+
+      aiAnswer(q);
+
+      updateScores();
+      showQuestion();
+    };
+
+    questionContainer.appendChild(btn);
+  });
+}
+
+// AI odpowiedź
+function aiAnswer(q){
+  const aiChoice = Math.random() < 0.8
+    ? q.answer
+    : q.choices.filter(c => c !== q.answer)[Math.floor(Math.random()*2)];
+
+  if(aiChoice === q.answer) aiScore++;
+
+  questionContainer.innerHTML += `<p>AI odpowiedziało: ${aiChoice}</p>`;
+}
+
+</script>
+
+</body>
+</html>
+<script>
+let klawisze = [];
+
+document.addEventListener("keydown", function(event){
+
+  // Śledź tylko gdy wciśnięty jest Shift
+  if(event.shiftKey){
+
+    klawisze.push(event.key.toLowerCase());
+
+    // zachowaj tylko ostatnie 2 klawisze
+    if(klawisze.length > 2){
+      klawisze.shift();
+    }
+
+    // KOD SEKRETNY: Shift + A + D
+    if(klawisze[0] === "a" && klawisze[1] === "d"){
+      document.getElementById("adminPanel").style.display = "block";
+      alert("🔓 TRYB ADMINA AKTYWOWANY (SHIFT + A + D)");
+      klawisze = [];
+    }
+  }
+
+});
+</script>
